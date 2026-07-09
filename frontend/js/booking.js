@@ -105,9 +105,8 @@ function renderCalendar() {
       });
 
       if (booked) {
-        hourDiv.classList.add('booked'); // червен фон
-        hourDiv.textContent = `${hour}:00 (заето)`;
-        // Опционално tooltip с име на собственик и куче
+        hourDiv.classList.add('booked'); // червен фон - текстът остава същия, за да е квадратчето еднакво по размер
+        // Tooltip с име на собственик и куче
         hourDiv.title = `${booked.ownerName} - ${booked.dogName}`;
       } else {
         hourDiv.addEventListener('click', () => {

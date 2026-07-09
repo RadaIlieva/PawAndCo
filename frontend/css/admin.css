@@ -121,6 +121,13 @@ nav a.active {
   padding: 10px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
   text-align: center;
+  min-width: 0;
+}
+
+.product-card h3,
+.product-card p {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .product-card img {
@@ -226,45 +233,43 @@ nav a.active {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 10px;
+  gap: 4px;
 }
 
 .day {
+  box-sizing: border-box;
+  min-width: 0;
   border: 1px solid #ddd;
   border-radius: 8px;
   background: #fff;
-  padding: 8px;
+  padding: 4px;
 }
 
 .day h4 {
   text-align: center;
   font-weight: bold;
-  margin-bottom: 8px;
+  margin: 0 0 6px;
+  font-size: 0.75rem;
   color: #3a2a57;
   overflow-wrap: break-word;
 }
 
+/* Фиксирана височина + без пренасяне на текст, за да са ВИНАГИ еднакви
+   квадратчетата на часовете - независимо дали са свободни или заети и
+   независимо колко тесен е екранът (7-те дни трябва да се съберат без скрол). */
 .hour {
-  border-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  overflow: hidden;
+  white-space: nowrap;
   margin: 3px 0;
-  padding: 5px;
+  padding: 0 2px;
+  border-radius: 4px;
   background: #d4edda;
-  font-size: 0.85rem;
-  overflow-wrap: break-word;
-}
-
-/* На тесни екрани 7-те колони на календара стават нечетливи, ако се
-   свият - вместо да се смачкват, календарът остава с читаема ширина
-   на колоните и се скролва хоризонтално. */
-@media (max-width: 700px) {
-  #calendar {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .calendar-grid {
-    min-width: 560px;
-  }
+  font-size: 0.7rem;
 }
 
 .hour.booked {
@@ -272,6 +277,17 @@ nav a.active {
   color: #721c24;
   cursor: pointer;
   font-weight: bold;
+}
+
+@media (max-width: 420px) {
+  .day h4 {
+    font-size: 0.62rem;
+  }
+
+  .hour {
+    height: 26px;
+    font-size: 0.6rem;
+  }
 }
 
 #bookingDetails {

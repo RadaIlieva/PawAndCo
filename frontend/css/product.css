@@ -118,6 +118,12 @@
   margin: 5px 0 15px;
 }
 
+.product-info h2,
+.product-description {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 .product-description {
   line-height: 1.6;
   margin-bottom: 20px;
