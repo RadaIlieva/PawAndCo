@@ -10,6 +10,13 @@ function getImages(p) {
   return p.image ? [p.image] : [];
 }
 
+// Новите снимки идват като пълен Cloudinary URL, старите - като локален
+// относителен път (/uploads/...), който трябва да се допълни с API_BASE_URL
+function resolveImageUrl(path) {
+  if (!path) return "";
+  return path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+}
+
 function showCartMessage(message) {
   const msg = document.createElement("div");
   msg.textContent = message;
@@ -49,7 +56,7 @@ function renderProduct(product) {
   productDetail.innerHTML = `
     <div class="product-gallery">
       <div class="main-image-wrapper">
-        <img id="mainImage" class="main-image" src="${API_BASE_URL}${images[0] || ""}" alt="${product.name}">
+        <img id="mainImage" class="main-image" src="${resolveImageUrl(images[0] || "")}" alt="${product.name}">
         ${images.length > 1 ? `
           <button type="button" class="gallery-arrow prev">❮</button>
           <button type="button" class="gallery-arrow next">❯</button>
@@ -58,7 +65,7 @@ function renderProduct(product) {
       ${images.length > 1 ? `
         <div class="thumbnail-row">
           ${images.map((img, i) => `
-            <img src="${API_BASE_URL}${img}" alt="${product.name} ${i + 1}" class="thumbnail ${i === 0 ? "active" : ""}" data-src="${API_BASE_URL}${img}">
+            <img src="${resolveImageUrl(img)}" alt="${product.name} ${i + 1}" class="thumbnail ${i === 0 ? "active" : ""}" data-src="${resolveImageUrl(img)}">
           `).join("")}
         </div>
       ` : ""}
@@ -89,7 +96,7 @@ function renderProduct(product) {
 
   const showImage = (index) => {
     currentImageIndex = (index + images.length) % images.length;
-    mainImage.src = `${API_BASE_URL}${images[currentImageIndex]}`;
+    mainImage.src = `${resolveImageUrl(images[currentImageIndex])}`;
     thumbnails.forEach((t, i) => t.classList.toggle("active", i === currentImageIndex));
   };
 

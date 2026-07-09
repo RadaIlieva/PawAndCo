@@ -11,6 +11,13 @@ function getImages(p) {
   return p.image ? [p.image] : [];
 }
 
+// Новите снимки идват като пълен Cloudinary URL, старите - като локален
+// относителен път (/uploads/...), който трябва да се допълни с API_BASE_URL
+function resolveImageUrl(path) {
+  if (!path) return "";
+  return path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+}
+
 async function fetchProducts() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/products`);
@@ -36,8 +43,9 @@ async function renderProducts(filter = "Всички") {
     const card = document.createElement("div");
     card.classList.add("product-card");
     card.innerHTML = `
+      <a href="product.html?id=${p._id}" class="card-cover-link" aria-label="${p.name}"></a>
       <div class="card-image-wrapper">
-        <img class="card-image" src="${API_BASE_URL}${images[0] || ""}" alt="${p.name}">
+        <img class="card-image" src="${resolveImageUrl(images[0] || "")}" alt="${p.name}">
         ${images.length > 1 ? `
           <button type="button" class="card-arrow prev">❮</button>
           <button type="button" class="card-arrow next">❯</button>
@@ -52,35 +60,24 @@ async function renderProducts(filter = "Всички") {
       <button class="buy-btn">Добави в количката</button>
     `;
 
+    // Целият кард е реален <a> линк (card-cover-link) - за да могат Google
+    // и потребителите (десен клик/нов таб) да отварят продукта нормално.
+    // Стрелките и бутона стоят над него с по-висок z-index, за да си остават кликаеми.
     if (images.length > 1) {
       const cardImage = card.querySelector(".card-image");
       const dots = card.querySelectorAll(".dot");
 
       const showImage = (index) => {
         currentIndex = (index + images.length) % images.length;
-        cardImage.src = `${API_BASE_URL}${images[currentIndex]}`;
+        cardImage.src = `${resolveImageUrl(images[currentIndex])}`;
         dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
       };
 
-      card.querySelector(".prev").addEventListener("click", (e) => {
-        e.stopPropagation();
-        showImage(currentIndex - 1);
-      });
-      card.querySelector(".next").addEventListener("click", (e) => {
-        e.stopPropagation();
-        showImage(currentIndex + 1);
-      });
+      card.querySelector(".prev").addEventListener("click", () => showImage(currentIndex - 1));
+      card.querySelector(".next").addEventListener("click", () => showImage(currentIndex + 1));
     }
 
-    // Клик върху картата (без бутона/стрелките) отваря страницата с детайли за продукта
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".buy-btn") || e.target.closest(".card-arrow")) return;
-      window.location.href = `product.html?id=${p._id}`;
-    });
-
-    const btn = card.querySelector(".buy-btn");
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    card.querySelector(".buy-btn").addEventListener("click", () => {
       addToCart(p);
       showCartMessage(`${p.name} е добавен в количката 🛒`);
     });
@@ -123,7 +120,7 @@ function openCart() {
             const itemEur = (p.priceBGN / 1.96).toFixed(2);
             return `
           <li>
-            <img src="${API_BASE_URL}${getPrimaryImage(p)}" alt="${p.name}">
+            <img src="${resolveImageUrl(getPrimaryImage(p))}" alt="${p.name}">
             <div>
               <strong>${p.name}</strong><br>
               ${itemEur} € (${p.priceBGN} лв) × ${p.quantity}

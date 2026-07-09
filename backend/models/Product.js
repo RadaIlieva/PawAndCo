@@ -7,7 +7,7 @@ const productSchema = new mongoose.Schema({
   priceBGN: { type: Number, required: true },
   image: String,
   images: { type: [String], default: [] }
-});
+}, { timestamps: true });
 
 productSchema.pre("save", function(next) {
   this.priceEUR = (this.priceBGN / 1.96).toFixed(2);

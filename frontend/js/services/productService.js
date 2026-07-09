@@ -25,6 +25,13 @@ function getImageCount(p) {
   return p.images && p.images.length ? p.images.length : (p.image ? 1 : 0);
 }
 
+// Новите снимки идват като пълен Cloudinary URL, старите - като локален
+// относителен път (/uploads/...), който трябва да се допълни с API_BASE_URL
+function resolveImageUrl(path) {
+  if (!path) return "";
+  return path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+}
+
 // ---------- LOAD ----------
 window.loadProducts = async function () {
   const res = await fetch(`${API_BASE_URL}/api/products`);
@@ -45,7 +52,7 @@ function renderProducts() {
     card.classList.add("product-card");
 
     card.innerHTML = `
-      <img src="${API_BASE_URL}${primaryImage}" alt="${p.name}">
+      <img src="${resolveImageUrl(primaryImage)}" alt="${p.name}">
       <h3>${p.name}</h3>
       <p>${p.description}</p>
       <p class="price">${eur} € (${p.priceBGN} лв)</p>
@@ -68,7 +75,7 @@ function renderExistingImages() {
   existingImagesContainer.innerHTML = existingImages
     .map((url, i) => `
       <div class="existing-image">
-        <img src="${API_BASE_URL}${url}" alt="снимка ${i + 1}">
+        <img src="${resolveImageUrl(url)}" alt="снимка ${i + 1}">
         <button type="button" class="remove-existing-image" data-index="${i}" title="Премахни снимката">✖</button>
       </div>
     `)

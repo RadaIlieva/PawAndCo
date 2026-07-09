@@ -1,13 +1,25 @@
 import fs from "fs";
 import path from "path";
+import { Readable } from "stream";
 import Product from "../models/Product.js";
+import cloudinary from "../config/cloudinary.js";
 
 const MAX_IMAGES = 4;
 
 const deleteImageFile = (imagePath) => {
-  if (!imagePath) return;
+  if (!imagePath || imagePath.startsWith("http")) return; // Cloudinary снимки не се трият автоматично тук
   const filePath = path.join(process.cwd(), imagePath.replace(/^\//, ""));
-  fs.unlink(filePath, () => {}); // best-effort, не блокираме отговора заради това
+  fs.unlink(filePath, () => {}); // best-effort, за стари локални снимки (преди Cloudinary)
+};
+
+const uploadBufferToCloudinary = (buffer) => {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder: "pawandco/products" },
+      (err, result) => (err ? reject(err) : resolve(result))
+    );
+    Readable.from(buffer).pipe(uploadStream);
+  });
 };
 
 export const getProducts = async (req, res) => {
@@ -34,7 +46,9 @@ export const createProduct = async (req, res) => {
     const { name, description, category } = req.body;
     const priceBGN = parseFloat(req.body.priceBGN);
     const files = req.files || [];
-    const images = files.map(f => "/uploads/" + f.filename);
+
+    const uploaded = await Promise.all(files.map(f => uploadBufferToCloudinary(f.buffer)));
+    const images = uploaded.map(r => r.secure_url);
 
     const product = new Product({
       name,
@@ -73,14 +87,15 @@ export const updateProduct = async (req, res) => {
     }
 
     const newFiles = req.files || [];
-    const newImages = newFiles.map(f => "/uploads/" + f.filename);
 
-    if (kept.length + newImages.length > MAX_IMAGES) {
-      newImages.forEach(img => deleteImageFile(img)); // изчистваме току-що качените, за да няма orphan файлове
+    if (kept.length + newFiles.length > MAX_IMAGES) {
       return res.status(400).json({
         message: `❌ Може да имате максимум ${MAX_IMAGES} снимки. Премахнете съществуващи снимки, преди да добавите нови.`
       });
     }
+
+    const uploaded = await Promise.all(newFiles.map(f => uploadBufferToCloudinary(f.buffer)));
+    const newImages = uploaded.map(r => r.secure_url);
 
     const images = [...kept, ...newImages];
 
