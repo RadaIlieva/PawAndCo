@@ -5,7 +5,8 @@ const productSchema = new mongoose.Schema({
   description: String,
   category: String,
   priceBGN: { type: Number, required: true },
-  image: String
+  image: String,
+  images: { type: [String], default: [] }
 });
 
 productSchema.pre("save", function(next) {

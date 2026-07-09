@@ -8,6 +8,15 @@ if (calendarContainer) calendarContainer.after(bookingDetails);
 let adminBookings = {};
 let adminWeekStart = new Date();
 
+// Форматира дата по локалните ѝ компоненти (не UTC), за да съвпада
+// винаги с това, което админът вижда в заглавието на деня.
+function toLocalDateStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
 // ----------- ИЗТРИВАНЕ НА РЕЗЕРВАЦИЯ -----------
 window.deleteBooking = async function (id) {
     if (!confirm("Сигурни ли сте, че искате да изтриете тази резервация?")) return;
@@ -85,7 +94,7 @@ function renderAdminCalendar() {
     grid.classList.add("calendar-grid");
 
     week.forEach(day => {
-        const dateStr = day.toISOString().split("T")[0];
+        const dateStr = toLocalDateStr(day);
         const dayDiv = document.createElement("div");
         dayDiv.classList.add("day");
         const options = { weekday: "short", day: "numeric", month: "short" };
@@ -149,7 +158,7 @@ function showBookingDetails(booking) {
 
 // ----------- ДОБАВЯНЕ НА РЕЗЕРВАЦИЯ -----------
 function showAddBookingForm(date = "", hour = "") {
-    const today = new Date().toISOString().split("T")[0];
+    const today = toLocalDateStr(new Date());
     bookingDetails.innerHTML = `
       <div class="booking-add-form">
           <h3>➕ Добавяне на нов час</h3>

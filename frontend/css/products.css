@@ -150,6 +150,7 @@ nav a.active {
   width: 250px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease, box-shadow 0.3s ease;
+  cursor: pointer;
 }
 
 .product-card:hover {
@@ -162,6 +163,60 @@ nav a.active {
   height: 200px;
   border-radius: 10px;
   object-fit: cover;
+}
+
+.card-image-wrapper {
+  position: relative;
+}
+
+.card-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  border: none;
+  padding: 5px 9px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  border-radius: 6px;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.card-arrow:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.card-arrow.prev {
+  left: 8px;
+}
+
+.card-arrow.next {
+  right: 8px;
+}
+
+.card-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.card-dots .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  transition: background 0.2s;
+}
+
+.card-dots .dot.active {
+  background: white;
 }
 
 .product-card h3 {

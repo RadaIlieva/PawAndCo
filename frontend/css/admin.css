@@ -149,6 +149,55 @@ nav a.active {
   background-color: #d43a3a;
 }
 
+.image-count {
+  font-size: 0.8rem;
+  color: #6a4fbf;
+  font-weight: 600;
+  margin: 2px 0;
+}
+
+.existing-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 15px;
+}
+
+.existing-image {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.existing-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.remove-existing-image {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #f56262;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  padding: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.remove-existing-image:hover {
+  background: #d43a3a;
+}
+
 /* ---------- Календар за администратора ---------- */
 #calendar {
   text-align: center;
@@ -192,6 +241,7 @@ nav a.active {
   font-weight: bold;
   margin-bottom: 8px;
   color: #3a2a57;
+  overflow-wrap: break-word;
 }
 
 .hour {
@@ -200,6 +250,21 @@ nav a.active {
   padding: 5px;
   background: #d4edda;
   font-size: 0.85rem;
+  overflow-wrap: break-word;
+}
+
+/* На тесни екрани 7-те колони на календара стават нечетливи, ако се
+   свият - вместо да се смачкват, календарът остава с читаема ширина
+   на колоните и се скролва хоризонтално. */
+@media (max-width: 700px) {
+  #calendar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .calendar-grid {
+    min-width: 560px;
+  }
 }
 
 .hour.booked {

@@ -18,7 +18,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 dotenv.config();
 connectDB();
 
-//startCleanupJob();
+//();
 
 const app = express();
 
@@ -54,6 +54,10 @@ app.get("/booking.html", (req, res) => {
 
 app.get("/products.html", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "frontend/html/products.html"));
+});
+
+app.get("/product.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "frontend/html/product.html"));
 });
 
 app.get("/admin.html", (req, res) => {

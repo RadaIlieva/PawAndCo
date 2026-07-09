@@ -1,7 +1,15 @@
 const productList = document.getElementById("productList");
 const buttons = document.querySelectorAll(".category-btn");
-let cart = [];
 const API_BASE_URL = window.location.origin;
+
+function getPrimaryImage(p) {
+  return (p.images && p.images.length) ? p.images[0] : (p.image || "");
+}
+
+function getImages(p) {
+  if (p.images && p.images.length) return p.images;
+  return p.image ? [p.image] : [];
+}
 
 async function fetchProducts() {
   try {
@@ -22,28 +30,63 @@ async function renderProducts(filter = "Всички") {
 
   filtered.forEach((p) => {
     const eur = (p.priceBGN / 1.96).toFixed(2);
+    const images = getImages(p);
+    let currentIndex = 0;
+
     const card = document.createElement("div");
     card.classList.add("product-card");
     card.innerHTML = `
-      <img src="${API_BASE_URL}${p.image}" alt="${p.name}">
+      <div class="card-image-wrapper">
+        <img class="card-image" src="${API_BASE_URL}${images[0] || ""}" alt="${p.name}">
+        ${images.length > 1 ? `
+          <button type="button" class="card-arrow prev">❮</button>
+          <button type="button" class="card-arrow next">❯</button>
+          <div class="card-dots">
+            ${images.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("")}
+          </div>
+        ` : ""}
+      </div>
       <h3>${p.name}</h3>
       <p>${p.description}</p>
       <p class="price">${eur} € (${p.priceBGN} лв)</p>
       <button class="buy-btn">Добави в количката</button>
     `;
+
+    if (images.length > 1) {
+      const cardImage = card.querySelector(".card-image");
+      const dots = card.querySelectorAll(".dot");
+
+      const showImage = (index) => {
+        currentIndex = (index + images.length) % images.length;
+        cardImage.src = `${API_BASE_URL}${images[currentIndex]}`;
+        dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
+      };
+
+      card.querySelector(".prev").addEventListener("click", (e) => {
+        e.stopPropagation();
+        showImage(currentIndex - 1);
+      });
+      card.querySelector(".next").addEventListener("click", (e) => {
+        e.stopPropagation();
+        showImage(currentIndex + 1);
+      });
+    }
+
+    // Клик върху картата (без бутона/стрелките) отваря страницата с детайли за продукта
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".buy-btn") || e.target.closest(".card-arrow")) return;
+      window.location.href = `product.html?id=${p._id}`;
+    });
+
     const btn = card.querySelector(".buy-btn");
-    btn.addEventListener("click", () => addToCart(p));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      addToCart(p);
+      showCartMessage(`${p.name} е добавен в количката 🛒`);
+    });
+
     productList.appendChild(card);
   });
-}
-
-function addToCart(product) {
-  const existing = cart.find((p) => p._id === product._id);
-  if (existing) existing.quantity++;
-  else cart.push({ ...product, quantity: 1 });
-
-  updateCartIcon();
-  showCartMessage(`${product.name} е добавен в количката 🛒`);
 }
 
 function showCartMessage(message) {
@@ -59,13 +102,9 @@ function showCartMessage(message) {
   }, 2000);
 }
 
-function updateCartIcon() {
-  const count = cart.reduce((sum, p) => sum + p.quantity, 0);
-  document.getElementById("cartCount").textContent = count;
-}
-
 function openCart() {
   productList.innerHTML = "";
+  const cart = getCart();
   const cartBox = document.createElement("div");
   cartBox.classList.add("cart-box");
 
@@ -84,7 +123,7 @@ function openCart() {
             const itemEur = (p.priceBGN / 1.96).toFixed(2);
             return `
           <li>
-            <img src="${API_BASE_URL}${p.image}" alt="${p.name}">
+            <img src="${API_BASE_URL}${getPrimaryImage(p)}" alt="${p.name}">
             <div>
               <strong>${p.name}</strong><br>
               ${itemEur} € (${p.priceBGN} лв) × ${p.quantity}
@@ -105,10 +144,8 @@ function openCart() {
 
   document.querySelectorAll(".remove-item").forEach((btn) => {
     btn.addEventListener("click", (e) => {
-      const id = e.target.dataset.id;
-      cart = cart.filter((p) => p._id !== id);
+      removeFromCart(e.target.dataset.id);
       openCart();
-      updateCartIcon();
     });
   });
 
@@ -171,6 +208,7 @@ async function submitOrder() {
     return;
   }
 
+  const cart = getCart();
   const totalBGN = cart.reduce((sum, p) => sum + p.priceBGN * p.quantity, 0);
 
   const order = {
@@ -183,7 +221,7 @@ async function submitOrder() {
       name: p.name,
       priceBGN: p.priceBGN,
       quantity: p.quantity,
-      image: p.image,
+      image: getPrimaryImage(p),
     })),
     totalPrice: totalBGN,
   };
@@ -196,8 +234,7 @@ async function submitOrder() {
     });
     if (!res.ok) throw new Error("Грешка при изпращане");
     alert("✅ Поръчката е изпратена успешно!");
-    cart = [];
-    updateCartIcon();
+    clearCart();
     renderProducts();
   } catch (err) {
     alert("❌ Неуспешно изпращане!");
@@ -215,5 +252,9 @@ buttons.forEach((btn) => {
 window.addEventListener("DOMContentLoaded", () => {
   const cartIcon = document.getElementById("cartIcon");
   if (cartIcon) cartIcon.addEventListener("click", openCart);
-  renderProducts();
+  updateCartIcon();
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("openCart") === "1") openCart();
+  else renderProducts();
 });

@@ -6,6 +6,15 @@ let selectedDate = "";
 let selectedTime = "";
 let weekStart = new Date();
 
+// Форматира дата по локалните ѝ компоненти (не UTC), за да съвпада
+// винаги с това, което потребителят вижда в заглавието на деня.
+function toLocalDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 const calendarContainer = document.querySelector('.calendar-container');
 const calendar = document.getElementById('calendar');
 const showCalendarBtn = document.getElementById('showCalendar');
@@ -86,7 +95,7 @@ function renderCalendar() {
       hourDiv.classList.add('hour');
       hourDiv.textContent = `${hour}:00`;
 
-      const dateStr = day.toISOString().split('T')[0];
+      const dateStr = toLocalDateStr(day);
       const bookingsForDay = bookings[dateStr] || [];
 
       // Проверка дали часът е зает

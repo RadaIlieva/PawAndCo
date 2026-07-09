@@ -130,6 +130,7 @@ h2 {
   text-align: center;
   margin-bottom: 5px;
   font-size: 0.9rem;
+  overflow-wrap: break-word;
 }
 
 .hour {
@@ -140,6 +141,21 @@ h2 {
   border-radius: 3px;
   background: #d4edda;
   font-size: 0.75rem;
+  overflow-wrap: break-word;
+}
+
+/* На тесни екрани 7-те колони на календара стават нечетливи, ако се
+   свият - вместо да се смачкват, календарът остава с читаема ширина
+   на колоните и се скролва хоризонтално. */
+@media (max-width: 600px) {
+  .calendar-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .calendar {
+    min-width: 560px;
+  }
 }
 
 .hour.booked {

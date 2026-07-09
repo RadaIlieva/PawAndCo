@@ -79,8 +79,9 @@
                 <label>Цена (Евро)</label>
                <input type="number" id="price" name="priceBGN" step="0.01" min="0" required>
                 <p id="eurPrice"></p>
-                <label>Снимка</label>
-                <input type="file" id="image" accept=".png,.jpeg,.jpg" required>
+                <label>Снимки (до 4)</label>
+                <input type="file" id="images" accept=".png,.jpeg,.jpg" multiple>
+                <div id="existingImages" class="existing-images"></div>
                 <button type="submit">Добави продукт</button>
             </form>
             <div id="adminProducts" class="product-list"></div>
