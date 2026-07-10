@@ -209,6 +209,8 @@ nav a.active {
 #calendar {
   text-align: center;
   margin-top: 20px;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 .calendar-nav {
@@ -232,7 +234,9 @@ nav a.active {
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* minmax(0, 1fr), а не само 1fr - иначе Grid отказва да свие колоните
+     под "естествената" ширина на съдържанието им и те преливат вдясно */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 

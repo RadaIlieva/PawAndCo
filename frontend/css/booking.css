@@ -103,6 +103,8 @@ h2 {
 .calendar-container {
   display: none;
   margin-top: 15px;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 .calendar-nav {
@@ -114,7 +116,9 @@ h2 {
 
 .calendar {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* minmax(0, 1fr), а не само 1fr - иначе Grid отказва да свие колоните
+     под "естествената" ширина на съдържанието им и те преливат вдясно */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 3px;
 }
 
