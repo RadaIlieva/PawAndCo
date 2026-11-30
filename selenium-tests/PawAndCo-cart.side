@@ -1,0 +1,171 @@
+{
+  "id": "fb0b2e5d-2ad5-4e4b-a1ae-0880efc4ed41",
+  "version": "2.0",
+  "name": "PawAndCo - Количка",
+  "url": "http://localhost:5000",
+  "tests": [
+    {
+      "id": "680e8188-5cf1-4679-8370-03e109b5160e",
+      "name": "Добавяне на продукт в количката",
+      "commands": [
+        {
+          "id": "d009642c-5934-46f9-beed-e0883f9b5063",
+          "comment": "Отваря страницата с продукти",
+          "command": "open",
+          "target": "/products.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4e17d195-33e6-43b5-8d5f-d5edecf24e8d",
+          "comment": "Изчиства количката, за да тестът е независим от предишни стартирания",
+          "command": "executeScript",
+          "target": "localStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "802345f6-36ff-4bdd-8a84-40e402810ab8",
+          "comment": "Презарежда страницата, за да се приложи изчистената количка",
+          "command": "refresh",
+          "target": "",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2a350d99-e109-4b63-87a7-50a02abf7b55",
+          "comment": "Изчаква зареждането на продуктите от API",
+          "command": "waitForElementVisible",
+          "target": "css=.product-card",
+          "targets": [["css=.product-card", "css:finder"]],
+          "value": "10000"
+        },
+        {
+          "id": "7fdaa1e8-4cb4-41d7-affb-f2472078f60a",
+          "comment": "Проверява, че бройката в количката е 0 преди добавяне",
+          "command": "assertText",
+          "target": "css=#cartCount",
+          "targets": [["css=#cartCount", "css:finder"]],
+          "value": "0"
+        },
+        {
+          "id": "7babe39d-594d-4629-867d-e7bd492f8ba9",
+          "comment": "Клик върху бутона 'Добави в количката' на първия продукт",
+          "command": "click",
+          "target": "css=.product-card:nth-child(1) .buy-btn",
+          "targets": [["css=.product-card:nth-child(1) .buy-btn", "css:finder"]],
+          "value": ""
+        },
+        {
+          "id": "7ec22f6d-9e83-457f-88b9-dcac3eda968e",
+          "comment": "Изчаква кратко известие 'добавен в количката' да се покаже",
+          "command": "waitForElementVisible",
+          "target": "css=.cart-popup.visible",
+          "targets": [["css=.cart-popup.visible", "css:finder"]],
+          "value": "3000"
+        },
+        {
+          "id": "5551f8ae-816d-48b0-8275-e00841daafa6",
+          "comment": "Проверява, че иконата на количката вече показва 1 артикул",
+          "command": "assertText",
+          "target": "css=#cartCount",
+          "targets": [["css=#cartCount", "css:finder"]],
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "140becfc-86b8-4ffe-ba0a-f083f0f0b452",
+      "name": "Преглед на количката след добавяне",
+      "commands": [
+        {
+          "id": "e363ec25-4096-44e4-8405-f4de40bc7e3a",
+          "comment": "Отваря страницата с продукти",
+          "command": "open",
+          "target": "/products.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20a3c196-9b49-4058-a8f0-c8c78bc7f7a9",
+          "comment": "Изчиства количката, за да тестът е независим от предишни стартирания",
+          "command": "executeScript",
+          "target": "localStorage.clear();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e206d17e-af4b-4761-9372-c771322e5dba",
+          "comment": "Презарежда страницата, за да се приложи изчистената количка",
+          "command": "refresh",
+          "target": "",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "982054a8-3e80-4cc2-ba7e-1d9d978b4eda",
+          "comment": "Изчаква зареждането на продуктите от API",
+          "command": "waitForElementVisible",
+          "target": "css=.product-card",
+          "targets": [["css=.product-card", "css:finder"]],
+          "value": "10000"
+        },
+        {
+          "id": "fc2239b5-d016-428a-8c10-8d9b926514d3",
+          "comment": "Добавя първия продукт в количката",
+          "command": "click",
+          "target": "css=.product-card:nth-child(1) .buy-btn",
+          "targets": [["css=.product-card:nth-child(1) .buy-btn", "css:finder"]],
+          "value": ""
+        },
+        {
+          "id": "8bd39003-ce79-4da6-aa5e-9a758972c23b",
+          "comment": "Отваря количката чрез клика на иконата",
+          "command": "click",
+          "target": "css=#cartIcon",
+          "targets": [["css=#cartIcon", "css:finder"]],
+          "value": ""
+        },
+        {
+          "id": "c8c4c882-e453-4d1e-b9de-037ec7ad3e30",
+          "comment": "Проверява, че количката показва поне един артикул",
+          "command": "assertElementPresent",
+          "target": "css=.cart-items li",
+          "targets": [["css=.cart-items li", "css:finder"]],
+          "value": ""
+        },
+        {
+          "id": "39103452-f477-4c20-88ca-a815ca086ea5",
+          "comment": "Проверява, че общата сума е изчислена и показана",
+          "command": "assertText",
+          "target": "css=.cart-total",
+          "targets": [["css=.cart-total", "css:finder"]],
+          "value": "*лв*"
+        },
+        {
+          "id": "c190b68e-d793-49be-8a5d-9f48f13574b9",
+          "comment": "Бутонът за поръчка трябва да е наличен",
+          "command": "assertElementPresent",
+          "target": "css=#orderBtn",
+          "targets": [["css=#orderBtn", "css:finder"]],
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "db5476e7-84a7-4a57-8bc8-f06b8a2ee96e",
+      "name": "Количка - основен сценарий",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "680e8188-5cf1-4679-8370-03e109b5160e",
+        "140becfc-86b8-4ffe-ba0a-f083f0f0b452"
+      ]
+    }
+  ],
+  "urls": ["http://localhost:5000/"],
+  "plugins": []
+}
