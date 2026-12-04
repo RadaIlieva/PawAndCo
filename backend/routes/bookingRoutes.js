@@ -1,16 +1,18 @@
 import express from "express";
-import { 
-  createBooking, 
-  createBookingAdmin, 
-  getBookings, 
-  updateBooking, 
-  deleteBooking 
+import {
+  createBooking,
+  createBookingAdmin,
+  getBookings,
+  getBookedSlots,
+  updateBooking,
+  deleteBooking
 } from "../controllers/BookingController.js";
 import { verifyAdmin } from "../middleware/verifyAdmin.js";
 
 const router = express.Router();
 
-router.get("/", getBookings);
+// Публично: само заети дата/час, без лични данни (виж SEC-03)
+router.get("/", getBookedSlots);
 
 router.post("/", createBooking);
 

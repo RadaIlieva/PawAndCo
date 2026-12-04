@@ -45,7 +45,7 @@ window.deleteBooking = async function (id) {
 // ----------- ЗАРЕЖДАНЕ НА РЕЗЕРВАЦИИ -----------
 async function loadAdminBookings() {
     try {
-        const res = await fetch(`${API_BASE_URL}/api/bookings`, {
+        const res = await fetch(`${API_BASE_URL}/api/bookings/admin/all`, {
             headers: {
                 'Authorization': `Bearer ${sessionStorage.getItem('adminToken')}`
             }

@@ -106,8 +106,7 @@ function renderCalendar() {
 
       if (booked) {
         hourDiv.classList.add('booked'); // червен фон - текстът остава същия, за да е квадратчето еднакво по размер
-        // Tooltip с име на собственик и куче
-        hourDiv.title = `${booked.ownerName} - ${booked.dogName}`;
+        hourDiv.title = "Този час е зает";
       } else {
         hourDiv.addEventListener('click', () => {
           selectedDate = dateStr;

@@ -64,10 +64,21 @@ export const createBookingAdmin = async (req, res) => {
   }
 };
 
-// 🧾 Връща всички резервации
+// 🧾 Връща всички резервации (пълни данни) – само за администратор
 export const getBookings = async (req, res) => {
   try {
     const bookings = await Booking.find();
+    res.json(bookings);
+  } catch (error) {
+    res.status(500).json({ message: "⚠️ Грешка при зареждане", error: error.message });
+  }
+};
+
+// 🔒 Публично: само заетите дата/час, без лични данни на клиентите
+// (използва се от клиентския календар, за да знае кои часове са заети)
+export const getBookedSlots = async (req, res) => {
+  try {
+    const bookings = await Booking.find().select("date hour -_id");
     res.json(bookings);
   } catch (error) {
     res.status(500).json({ message: "⚠️ Грешка при зареждане", error: error.message });

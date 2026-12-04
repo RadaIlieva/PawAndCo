@@ -3,6 +3,7 @@ import {
   createBooking,
   updateBooking,
   deleteBooking,
+  getBookedSlots,
 } from "../controllers/BookingController.js";
 import { mockRequest, mockResponse } from "./helpers/httpMocks.js";
 
@@ -15,6 +16,7 @@ jest.mock("../models/Booking.js", () => {
   MockBooking.findById = jest.fn();
   MockBooking.findByIdAndUpdate = jest.fn();
   MockBooking.findByIdAndDelete = jest.fn();
+  MockBooking.find = jest.fn();
   return { __esModule: true, default: MockBooking };
 });
 
@@ -169,5 +171,37 @@ describe("deleteBooking", () => {
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining("изтрита") })
     );
+  });
+});
+
+describe("getBookedSlots (SEC-03 fix: публичен endpoint без лични данни)", () => {
+  test("връща само date/hour, без лични данни на клиента", async () => {
+    const select = jest.fn().mockResolvedValue([
+      { date: "2026-12-10", hour: 10 },
+      { date: "2026-12-10", hour: 14 },
+    ]);
+    Booking.find.mockReturnValue({ select });
+
+    const req = mockRequest();
+    const res = mockResponse();
+
+    await getBookedSlots(req, res);
+
+    expect(select).toHaveBeenCalledWith("date hour -_id");
+    expect(res.json).toHaveBeenCalledWith([
+      { date: "2026-12-10", hour: 10 },
+      { date: "2026-12-10", hour: 14 },
+    ]);
+  });
+
+  test("връща 500 при грешка в базата", async () => {
+    Booking.find.mockReturnValue({ select: jest.fn().mockRejectedValue(new Error("db down")) });
+
+    const req = mockRequest();
+    const res = mockResponse();
+
+    await getBookedSlots(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
   });
 });
